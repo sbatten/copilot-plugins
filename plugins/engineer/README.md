@@ -68,9 +68,8 @@ series): a serif headline and text, sans-serif labels, hairline rules and
 colour only for state. Unlike a narrow newspaper column, text, tables and
 phase records use up to 960px, while visual evidence and the numbers row use
 up to 1280px. Both widths shrink to fit the viewport with 24px side gutters.
-Its two open-licensed typefaces are embedded, so each
-report is about 400 KB before evidence and still loads nothing from the
-network. From the top:
+Its two open-licensed typefaces load from the Google Fonts CDN, which is the
+only thing the report fetches; offline it falls back to system fonts. From the top:
 
 - the status, the title, where the work stands and who reviewed it;
 - what the engineer needs from you, when there is something;

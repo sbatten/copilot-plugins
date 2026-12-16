@@ -3,28 +3,14 @@
 // articles and The Markup's "Show Your Work" series), and tests/report.test.mjs enforces the mechanical ones:
 // every colour and typeface is a token declared once in :root, type sizes come from one scale, and there are
 // no cards, shadows, rounded corners or motion.
-// Fonts are embedded and nothing is fetched, so the page works from disk under its own content security policy.
-import { promises as fs } from 'node:fs';
+// The two typefaces (SIL Open Font License) come from Google Fonts; nothing else is fetched. Offline, or if the
+// CDN is unreachable, the same stacks fall back to system serif and sans.
 
-// Latin subsets of the two embedded families (SIL Open Font License; see assets/fonts/OFL-*.txt).
-const FONTS = [
-  { family: 'Newsreader', style: 'normal', weight: '300 700', file: 'newsreader-latin.woff2' },
-  { family: 'Newsreader', style: 'italic', weight: '300 700', file: 'newsreader-italic-latin.woff2' },
-  { family: 'Libre Franklin', style: 'normal', weight: '400 700', file: 'libre-franklin-latin.woff2' },
-];
+export const FONT_STYLESHEET = 'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Libre+Franklin:wght@400..700&display=swap';
+export const FONT_ORIGINS = { style: 'https://fonts.googleapis.com', font: 'https://fonts.gstatic.com' };
 
-export async function loadFonts() {
-  return Promise.all(FONTS.map(async (font) => ({
-    ...font, data: (await fs.readFile(new URL(`../assets/fonts/${font.file}`, import.meta.url))).toString('base64'),
-  })));
-}
-
-const fontFace = (font) => `@font-face { font-family: "${font.family}"; font-style: ${font.style}; font-weight: ${font.weight}; font-display: swap; src: url(data:font/woff2;base64,${font.data}) format("woff2"); }`;
-
-// Without embedded fonts (a direct renderReport call) the same stacks fall back to system serif and sans.
-export function reportCss({ fonts = [] } = {}) {
-  return `${fonts.map(fontFace).join('\n')}
-:root {
+export function reportCss() {
+  return `:root {
   color-scheme: light dark;
   --page: #ffffff; --wash: #f7f7f5; --ink: #121212; --text: #333333; --muted: #5a5a5a; --faint: #707070; --rule: #dfdfdf;
   --link: #326891; --pass: #4f7a0a; --fail: #b10d14; --wait: #9a5b00; --marker: #ffe98a; --scrim: rgba(255, 255, 255, .97);

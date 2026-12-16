@@ -13,7 +13,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { escapeHtml, inline, markdown } from './report-markdown.mjs';
-import { reportCss } from './report-style.mjs';
+import { FONT_ORIGINS, FONT_STYLESHEET, reportCss } from './report-style.mjs';
 
 const PHASES = ['plan', 'execute', 'verify'];
 const PHASE_LABELS = { plan: 'Plan', execute: 'Execute', verify: 'Verify' };
@@ -152,7 +152,7 @@ function prLabel(url) {
   return match ? `${match[1]}#${match[2]}` : 'Pull request';
 }
 
-export function renderReport(report, { directory, previews = new Map(), fonts = [], now = Date.now() } = {}) {
+export function renderReport(report, { directory, previews = new Map(), now = Date.now() } = {}) {
   const e = escapeHtml;
   const options = { directory };
   const doc = (value) => `<div class="doc">${markdown(value, options)}</div>`;
@@ -365,9 +365,11 @@ ${waivers.join('')}${blocking.length ? `<h3>Blocking findings</h3>${blocking.joi
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; font-src ${FONT_ORIGINS.font}; style-src 'unsafe-inline' ${FONT_ORIGINS.style}; base-uri 'none'; form-action 'none'">
 <title>${e(report.title)} · Engineer report</title>
-<style>${reportCss({ fonts })}</style>
+<link rel="preconnect" href="${FONT_ORIGINS.font}" crossorigin>
+<link rel="stylesheet" href="${e(FONT_STYLESHEET)}">
+<style>${reportCss()}</style>
 </head>
 <body>
 <div class="bar"><div class="left">Task report</div><div class="mark">Engineer</div><div class="right">${move.ask ? '<a href="#move">One request for you</a>' : 'Nothing needed from you'}</div></div>

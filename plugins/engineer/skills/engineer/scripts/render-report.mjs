@@ -4,7 +4,6 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readPreviews, renderReport } from './report-view.mjs';
-import { loadFonts } from './report-style.mjs';
 
 export { escapeHtml } from './report-markdown.mjs';
 export { renderReport };
@@ -146,7 +145,7 @@ export async function writeReport(input) {
   const output = path.join(directory, 'report.html');
   const temporary = path.join(directory, `.report-${randomUUID()}.tmp`);
   try {
-    const html = renderReport(report, { directory, previews: await readPreviews(report, directory), fonts: await loadFonts() });
+    const html = renderReport(report, { directory, previews: await readPreviews(report, directory) });
     await fs.writeFile(temporary, html, { encoding: 'utf8', flag: 'wx' });
     await fs.rename(temporary, output);
   } finally {
