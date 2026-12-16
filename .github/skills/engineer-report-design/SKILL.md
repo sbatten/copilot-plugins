@@ -1,6 +1,6 @@
 ---
 name: engineer-report-design
-description: 'Design standards for the Engineer plugin''s HTML task report: the reference designs it follows, layout, typography, colour, state vocabulary and evidence presentation. Use when changing the report''s markup, stylesheet or embedded fonts, adding a section or state to it, or checking that a report change still follows the reference rather than a default component kit.'
+description: 'Design standards for the Engineer plugin''s HTML task report: the reference designs it follows, layout, typography, colour, state vocabulary and evidence presentation. Use when changing the report''s markup, stylesheet or fonts, adding a section or state to it, or checking that a report change still follows the reference rather than a default component kit.'
 ---
 
 # Engineer report design standards
@@ -12,10 +12,9 @@ root. The data contract (what goes in `report.json`) is separate: see
 
 | What | Where |
 | --- | --- |
-| Stylesheet, tokens and font embedding | `plugins/engineer/skills/engineer/scripts/report-style.mjs` |
+| Stylesheet, tokens and font CDN link | `plugins/engineer/skills/engineer/scripts/report-style.mjs` |
 | Page structure and state vocabulary | `plugins/engineer/skills/engineer/scripts/report-view.mjs` |
 | Markdown subset for prose | `plugins/engineer/skills/engineer/scripts/report-markdown.mjs` |
-| Embedded fonts and their licences | `plugins/engineer/skills/engineer/assets/fonts/` |
 | Enforcement | `plugins/engineer/tests/report.test.mjs` ("the stylesheet keeps to the report design standards") |
 
 ## The idea
@@ -59,7 +58,7 @@ Values measured on those pages, and what the report uses:
 | Link | NYT blue, underlined (colour matched to the capture, not measured) | `#326891`, underlined |
 
 Newsreader stands in for Cheltenham and Imperial, and Libre Franklin for
-Franklin; both are open (SIL OFL) and are embedded in every report.
+Franklin; both are open (SIL OFL) and load from the Google Fonts CDN.
 
 Deliberate departures from the references:
 
@@ -192,9 +191,10 @@ wrote, so the renderer never has to guess which words matter.
 
 ### 8. It works as a file
 
-- No scripts, nothing fetched, strict content security policy
-  (`font-src data:` for the embedded fonts).
-- Fonts are Latin subsets; other scripts fall back to system fonts.
+- No scripts, and nothing fetched except the two typefaces from Google Fonts.
+  The content security policy is strict and allows only those origins
+  (`style-src https://fonts.googleapis.com`, `font-src https://fonts.gstatic.com`).
+- Offline, or if the CDN is blocked, the same stacks fall back to system fonts.
 - Light and dark from the same tokens; print drops the section links and lets
   output run to its full length.
 - Keyboard focus is always visible; images have alternative text; states do
@@ -202,12 +202,12 @@ wrote, so the renderer never has to guess which words matter.
 
 ## Changing the fonts
 
-The font files are the Latin subsets served by Google Fonts for
+The fonts load from the Google Fonts stylesheet for
 `Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700` and
-`Libre Franklin:wght@400..700`. To change them, replace the `.woff2` files,
-update the `FONTS` list in `report-style.mjs`, and keep each family's
-`OFL-*.txt` beside them. They add about 400 KB to every report, so add a
-family or a script subset only with a reason.
+`Libre Franklin:wght@400..700`, set as `FONT_STYLESHEET` in `report-style.mjs`.
+Nothing is bundled with the plugin. To change them, update that URL, the
+`--serif` / `--sans` stacks and the test that pins the URL, and add a family
+only with a reason.
 
 ## Checking a change
 

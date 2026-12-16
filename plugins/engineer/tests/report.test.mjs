@@ -74,13 +74,12 @@ test('writes a portable report with evidence, full phase/review history and hone
   assert.match(html, /href="evidence\/test.log"/);
   assert.match(html, /<a class="frame" href="#view-E1"[^>]*><img /, 'images enlarge without leaving the report');
   assert.match(html, /<pre[^>]*>Example command transcript: exit 0/, 'text evidence can be read in the report');
-  assert.doesNotMatch(html, /<script\b|<iframe\b|<link\b|url\((?!data:)/, 'nothing is loaded from outside the file');
-  assert.match(html, /font-src data:/);
-  assert.equal(html.match(/@font-face \{ font-family: "(Newsreader|Libre Franklin)"[^}]*url\(data:font\/woff2;base64,/g)?.length, 3,
-    'the typefaces travel inside the report');
-  for (const licence of ['OFL-Newsreader.txt', 'OFL-LibreFranklin.txt']) {
-    await fs.access(new URL(`../skills/engineer/assets/fonts/${licence}`, import.meta.url));
-  }
+  assert.doesNotMatch(html, /<script\b|<iframe\b|@font-face|url\(/, 'no scripts and no bundled fonts');
+  const links = [...html.matchAll(/<link\b[^>]*href="([^"]+)"/g)].map(([, href]) => href);
+  assert.deepEqual(links, ['https://fonts.gstatic.com',
+    'https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&amp;family=Libre+Franklin:wght@400..700&amp;display=swap'],
+  'only the typefaces are fetched, from the Google Fonts CDN');
+  assert.match(html, /font-src https:\/\/fonts\.gstatic\.com; style-src 'unsafe-inline' https:\/\/fonts\.googleapis\.com;/);
   assert.deepEqual(JSON.parse(await fs.readFile(input, 'utf8')), report, 'rendering does not modify the source record');
 });
 

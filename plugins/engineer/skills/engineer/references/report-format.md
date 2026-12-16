@@ -1,10 +1,10 @@
 # Report format
 
 Keep `report.json`, generated `report.html` and evidence in the same persistent,
-task-specific artifact folder. The renderer uses only Node built-ins and does
-not load code, fonts, scripts or styles from the network; its two typefaces are
-embedded in each report (about 400 KB, Latin text; other scripts use system
-fonts). Preserve full prose and transcripts without summarizing away the phase
+task-specific artifact folder. The renderer uses only Node built-ins. The report
+loads no code, scripts or styles from the network; only its two typefaces come
+from the Google Fonts CDN, and without a connection it uses system fonts.
+Preserve full prose and transcripts without summarizing away the phase
 or review history.
 
 The report reads like an article: where the work stands, the ask, the numbers
